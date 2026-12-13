@@ -38,49 +38,55 @@ jobs:
       - name: Free runner disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
 
-      - name: Log in to GHCR
-        run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ${{ env.REGISTRY }} -u "${{ github.actor }}" --password-stdin
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ${{ env.REGISTRY }} -u "${{ github.actor }}" --password-stdin
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-      - name: Install Cosign
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Prepare MOK secret file
+        if: inputs.use_mok
+        run: |
+          printf '%s\n' "${{ secrets.MOK_PRIVATE_KEY }}" > /tmp/mok.key
+          chmod 600 /tmp/mok.key
+
+      - name: Build and push ${{ inputs.name }}
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ inputs.containerfile }}
+          platforms: linux/amd64
+          pull: true
+          push: true
+          provenance: false
+          sbom: false
+          tags: |
+            ${{ env.IMAGE_NS }}/${{ inputs.name }}:${{ env.FEDORA_VERSION }}
+            ${{ env.IMAGE_NS }}/${{ inputs.name }}:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          build-args: ${{ inputs.base_image != '' && format('BASE_IMAGE={0}', inputs.base_image) || '' }}
+          secret-files: ${{ inputs.use_mok && 'mok_key=/tmp/mok.key' || '' }}
+
+      - name: Clean up MOK secret file
+        if: always() && inputs.use_mok
+        run: rm -f /tmp/mok.key
+
+      - name: Install Cosign v2
         uses: sigstore/cosign-installer@v3
         with:
           cosign-release: 'v2.6.4'
 
-      - name: Build, push, and sign ${{ inputs.name }}
+      - name: Sign image digest with Cosign
         env:
           COSIGN_PASSWORD: ""
         run: |
-          IMAGE="${{ env.IMAGE_NS }}/${{ inputs.name }}"
-          BUILD_ARGS=()
-
-          if [[ -n "${{ inputs.base_image }}" ]]; then
-            BUILD_ARGS+=(--build-arg "BASE_IMAGE=${{ inputs.base_image }}")
-          fi
-
-          if [[ "${{ inputs.use_mok }}" == "true" ]]; then
-            printf '%s\n' "${{ secrets.MOK_PRIVATE_KEY }}" > /tmp/mok.key
-            test -s /tmp/mok.key
-            chmod 600 /tmp/mok.key
-            BUILD_ARGS+=(--secret "id=mok_key,src=/tmp/mok.key")
-          fi
-
-          sudo podman build \
-            --format oci \
-            --pull=always \
-            "${BUILD_ARGS[@]}" \
-            --label "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}" \
-            -f "${{ inputs.containerfile }}" \
-            -t "${IMAGE}:${{ env.FEDORA_VERSION }}" \
-            -t "${IMAGE}:latest" \
-            .
-          rm -f /tmp/mok.key
-
-          sudo podman push "${IMAGE}:${{ env.FEDORA_VERSION }}" --digestfile /tmp/digest.txt
-          sudo podman push "${IMAGE}:latest"
-
           printf '%s\n' "${{ secrets.COSIGN_PRIVATE_KEY }}" > /tmp/cosign.key
           chmod 600 /tmp/cosign.key
-          cosign sign --yes --key /tmp/cosign.key "${IMAGE}@$(cat /tmp/digest.txt)"
+          cosign sign --yes --key /tmp/cosign.key "${{ env.IMAGE_NS }}/${{ inputs.name }}@${{ steps.build.outputs.digest }}"
           rm -f /tmp/cosign.key
