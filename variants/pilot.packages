@@ -6,10 +6,7 @@ xdg-desktop-portal-gnome
 polkit
 
 # Media Essentials
-pipewire
-wireplumber
-pipewire-pulseaudio
-pipewire-alsa
+@multimedia
 
 # Session Tools
 alacritty

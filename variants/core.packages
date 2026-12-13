@@ -9,7 +9,6 @@ brcmfmac-firmware
 
 # Multimedia Codecs
 ffmpeg
-@multimedia
 libva-utils
 
 # Core Utilities
