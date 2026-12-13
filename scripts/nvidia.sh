@@ -7,7 +7,7 @@ dnf install -y fedora-repos-archive
 dnf install -y akmod-nvidia "kernel-devel-${KERNEL_VERSION}" gcc openssl cpio
 
 install -D -o root -g akmods -m 0644 /tmp/build/mok.der /etc/pki/akmods/certs/public_key.der
-install -D -o root -g akmods -m 0640 /run/secrets/mok.key /etc/pki/akmods/private/private_key.priv
+install -D -o root -g akmods -m 0640 /run/secrets/mok_key /etc/pki/akmods/private/private_key.priv
 
 akmods --force --kernels "${KERNEL_VERSION}"
 rm -f /etc/pki/akmods/private/private_key.priv

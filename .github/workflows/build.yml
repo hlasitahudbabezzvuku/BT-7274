@@ -29,7 +29,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: core-nvidia, containerfile: Containerfile.Nvidia, base: core }
+          - { name: core-nvidia, containerfile: Containerfile.Nvidia, base: core, use_mok: true }
           - { name: pilot,       containerfile: Containerfile.Pilot,  base: core }
           - { name: titan,       containerfile: Containerfile.Titan,  base: core }
     uses: ./.github/workflows/_bootc.yml

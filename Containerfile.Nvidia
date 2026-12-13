@@ -5,7 +5,7 @@ FROM ${BASE_IMAGE} AS akmod-builder
 COPY certs/mok.der /tmp/build/mok.der
 COPY scripts/ /tmp/build/scripts/
 
-RUN --mount=type=secret,id=mok_key,target=/run/secrets/mok.key \
+RUN --mount=type=secret,id=mok_key \
     /tmp/build/scripts/nvidia.sh
 
 FROM ${BASE_IMAGE}

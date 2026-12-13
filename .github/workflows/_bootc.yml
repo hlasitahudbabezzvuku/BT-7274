@@ -13,6 +13,10 @@ on:
         required: false
         type: string
         default: ""
+      use_mok:
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -55,8 +59,9 @@ jobs:
             BUILD_ARGS+=(--build-arg "BASE_IMAGE=${{ inputs.base_image }}")
           fi
 
-          if [[ "${{ inputs.containerfile }}" == "Containerfile.nvidia" ]]; then
+          if [[ "${{ inputs.use_mok }}" == "true" ]]; then
             printf '%s\n' "${{ secrets.MOK_PRIVATE_KEY }}" > /tmp/mok.key
+            test -s /tmp/mok.key
             chmod 600 /tmp/mok.key
             BUILD_ARGS+=(--secret "id=mok_key,src=/tmp/mok.key")
           fi
