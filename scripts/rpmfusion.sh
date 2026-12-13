@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-FEDORA_VERSION="$(rpm -E %fedora)"
+FEDORA_VERSION="$( rpm -E %fedora )"
 WITH_ARCHIVE="${1:-false}"
 
 PACKAGES=(

@@ -3,7 +3,7 @@ set -euo pipefail
 
 REBUILD_INITRAMFS="${1:-false}"
 DEFAULT_TARGET="${2:-}"
-KERNEL_VERSION="$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core)"
+KERNEL_VERSION="$( rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core )"
 
 if [[ -n "${DEFAULT_TARGET}" ]]; then
     systemctl set-default "${DEFAULT_TARGET}"
