@@ -1,0 +1,81 @@
+name: Bootc
+
+on:
+  workflow_call:
+    inputs:
+      name:
+        required: true
+        type: string
+      containerfile:
+        required: true
+        type: string
+      base_image:
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NS: ghcr.io/hlasitahudbabezzvuku/bt7274
+  FEDORA_VERSION: "45"
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Free runner disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - name: Log in to GHCR
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ${{ env.REGISTRY }} -u "${{ github.actor }}" --password-stdin
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ${{ env.REGISTRY }} -u "${{ github.actor }}" --password-stdin
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v3
+        with:
+          cosign-release: 'v2.6.4'
+
+      - name: Build, push, and sign ${{ inputs.name }}
+        env:
+          COSIGN_PASSWORD: ""
+        run: |
+          IMAGE="${{ env.IMAGE_NS }}/${{ inputs.name }}"
+          BUILD_ARGS=()
+
+          if [[ -n "${{ inputs.base_image }}" ]]; then
+            BUILD_ARGS+=(--build-arg "BASE_IMAGE=${{ inputs.base_image }}")
+          fi
+
+          if [[ "${{ inputs.containerfile }}" == "Containerfile.nvidia" ]]; then
+            printf '%s\n' "${{ secrets.MOK_PRIVATE_KEY }}" > /tmp/mok.key
+            chmod 600 /tmp/mok.key
+            BUILD_ARGS+=(--secret "id=mok_key,src=/tmp/mok.key")
+          fi
+
+          sudo podman build \
+            --format oci \
+            --pull=always \
+            "${BUILD_ARGS[@]}" \
+            --label "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}" \
+            -f "${{ inputs.containerfile }}" \
+            -t "${IMAGE}:${{ env.FEDORA_VERSION }}" \
+            -t "${IMAGE}:latest" \
+            .
+          rm -f /tmp/mok.key
+
+          sudo podman push "${IMAGE}:${{ env.FEDORA_VERSION }}" --digestfile /tmp/digest.txt
+          sudo podman push "${IMAGE}:latest"
+
+          printf '%s\n' "${{ secrets.COSIGN_PRIVATE_KEY }}" > /tmp/cosign.key
+          chmod 600 /tmp/cosign.key
+          cosign sign --yes --key /tmp/cosign.key "${IMAGE}@$(cat /tmp/digest.txt)"
+          rm -f /tmp/cosign.key

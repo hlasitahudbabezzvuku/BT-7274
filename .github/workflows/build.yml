@@ -1,0 +1,55 @@
+name: Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [development]
+    paths-ignore:
+      - 'README.md'
+      - '.gitignore'
+  schedule:
+    - cron: '0 3 * * 0,3'
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+jobs:
+  core:
+    uses: ./.github/workflows/_bootc.yml
+    with:
+      name: core
+      containerfile: Containerfile.Core
+    secrets: inherit
+
+  variants:
+    needs: core
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: core-nvidia, containerfile: Containerfile.Nvidia, base: core }
+          - { name: pilot,       containerfile: Containerfile.Pilot,  base: core }
+          - { name: titan,       containerfile: Containerfile.Titan,  base: core }
+    uses: ./.github/workflows/_bootc.yml
+    with:
+      name: ${{ matrix.name }}
+      containerfile: ${{ matrix.containerfile }}
+      base_image: ghcr.io/hlasitahudbabezzvuku/bt-7274/${{ matrix.base }}:45
+    secrets: inherit
+
+  variants-nvidia:
+    needs: variants
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: pilot-nvidia, containerfile: Containerfile.Pilot, base: core-nvidia }
+          - { name: titan-nvidia, containerfile: Containerfile.Titan, base: core-nvidia }
+    uses: ./.github/workflows/_bootc.yml
+    with:
+      name: ${{ matrix.name }}
+      containerfile: ${{ matrix.containerfile }}
+      base_image: ghcr.io/hlasitahudbabezzvuku/bt7274/${{ matrix.base }}:45
+    secrets: inherit
