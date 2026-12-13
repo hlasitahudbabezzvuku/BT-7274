@@ -7,9 +7,5 @@ realtek-firmware
 mt7xxx-firmware
 brcmfmac-firmware
 
-# Multimedia Codecs
-ffmpeg
-libva-utils
-
 # Core Utilities
 git

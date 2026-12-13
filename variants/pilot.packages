@@ -6,6 +6,8 @@ xdg-desktop-portal-gnome
 polkit
 
 # Media Essentials
+ffmpeg
+libva-utils
 @multimedia
 
 # Session Tools
