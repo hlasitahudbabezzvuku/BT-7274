@@ -36,7 +36,7 @@ jobs:
     with:
       name: ${{ matrix.name }}
       containerfile: ${{ matrix.containerfile }}
-      base_image: ghcr.io/hlasitahudbabezzvuku/bt-7274/${{ matrix.base }}:45
+      base_image: ghcr.io/hlasitahudbabezzvuku/bt7274/${{ matrix.base }}:45
     secrets: inherit
 
   variants-nvidia:
