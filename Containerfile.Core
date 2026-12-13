@@ -1,6 +1,6 @@
 FROM quay.io/fedora/fedora-bootc:45
 
-COPY files/core/ /
+COPY files/ /tmp/build/files/
 COPY scripts/ /tmp/build/scripts/
 COPY variants/ /tmp/build/variants/
 

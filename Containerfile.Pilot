@@ -2,7 +2,7 @@ ARG BASE_IMAGE
 
 FROM ${BASE_IMAGE}
 
-COPY files/pilot/ /
+COPY files/ /tmp/build/files/
 COPY scripts/ /tmp/build/scripts/
 COPY variants/ /tmp/build/variants/
 

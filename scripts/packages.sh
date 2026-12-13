@@ -4,6 +4,10 @@ set -euo pipefail
 VARIANT="${1:?Usage: $0 <variant>}"
 PACKAGES_FILE="/tmp/build/variants/${VARIANT}.packages"
 
+if [[ -d "/tmp/build/files/${VARIANT}" ]]; then
+    cp -a "/tmp/build/files/${VARIANT}/." /
+fi
+
 mapfile -t PACKAGES < <(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "${PACKAGES_FILE}" | xargs -n1)
 
 shopt -s nullglob
