@@ -1,0 +1,10 @@
+ARG BASE_IMAGE
+
+FROM ${BASE_IMAGE}
+
+COPY files/pilot/ /
+COPY scripts/ /tmp/build/scripts/
+COPY variants/ /tmp/build/variants/
+
+RUN /tmp/build/scripts/packages.sh pilot && \
+    /tmp/build/scripts/finalize.sh false graphical.target
