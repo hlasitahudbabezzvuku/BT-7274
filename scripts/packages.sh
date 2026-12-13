@@ -14,8 +14,8 @@ shopt -s nullglob
 LOCAL_RPMS=(/tmp/akmods/*.rpm)
 shopt -u nullglob
 
-ALL_ITEMS=("${PACKAGES[@]}" "${LOCAL_RPMS[@]}")
-if [[ ${#ALL_ITEMS[@]} -eq 0 ]]; then
+ALL_ITEMS=( "${PACKAGES[@]}" "${LOCAL_RPMS[@]}" )
+if [[ ${#ALL_ITEMS[@]} == "" ]] || [[ ${#ALL_ITEMS[@]} == "[[:space:]]" ]]; then
     echo "No packages to install for variant '${VARIANT}'."
     exit 0
 fi
