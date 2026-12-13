@@ -4,7 +4,7 @@ set -euo pipefail
 KERNEL_VERSION="$( rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core )"
 
 dnf install -y fedora-repos-archive
-dnf install -y akmod-nvidia "kernel-devel-${KERNEL_VERSION}" gcc openssl
+dnf install -y akmod-nvidia "kernel-devel-${KERNEL_VERSION}" gcc openssl cpio
 
 install -o root -g akmods -m 0640 /run/secrets/mok.key /etc/pki/akmods/private/private_key.priv
 akmods --force --kernels "${KERNEL_VERSION}"
