@@ -1,0 +1,16 @@
+# Essential Firmware
+NetworkManager-wifi
+iwlwifi-mvm-firmware
+iwlwifi-dvm-firmware
+atheros-firmware
+realtek-firmware
+mt7xxx-firmware
+brcmfmac-firmware
+
+# Multimedia Codecs
+ffmpeg
+@multimedia
+libva-utils
+
+# Core Utilities
+git

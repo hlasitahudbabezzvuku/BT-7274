@@ -1,0 +1,19 @@
+# Wayland Essentials
+niri
+xwayland-satellite
+xdg-desktop-portal-gtk
+xdg-desktop-portal-gnome
+polkit
+
+# Media Essentials
+pipewire
+wireplumber
+pipewire-pulseaudio
+pipewire-alsa
+
+# Session Tools
+alacritty
+fuzzel
+
+# App Delivery
+flatpak
