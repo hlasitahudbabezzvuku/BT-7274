@@ -8,3 +8,8 @@ env::require ()
         return 0
     fi
 }
+
+env::kernel_version ()
+{
+    rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core
+}
