@@ -5,10 +5,6 @@ export LC_ALL=C
 
 source "$( dirname "$( readlink -f "${BASH_SOURCE[0]}" )" )/_lib.sh"
 
-if ! env::require "dnf"; then
-    log::error "could not find 'dnf'"
-fi
-
 packages::overlay ()
 {
     if [[ -d "/tmp/build/files/${1}" ]]; then

@@ -5,12 +5,6 @@ export LC_ALL=C
 
 source "$( dirname "$( readlink -f "${BASH_SOURCE[0]}" )" )/_lib.sh"
 
-for tool in rpm dnf; do
-    if ! env::require "${tool}"; then
-        log::error "could not find '${tool}'"
-    fi
-done
-
 finalize::cleanup ()
 {
     rm -rf \
