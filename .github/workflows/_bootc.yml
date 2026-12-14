@@ -17,24 +17,33 @@ on:
         required: false
         type: string
         default: ""
+      fedora_version:
+        required: false
+        type: string
+        default: "45"
       use_mok:
         required: false
         type: boolean
         default: false
+    outputs:
+      image:
+        value: ${{ jobs.build.outputs.image }}
+      fedora_version:
+        value: ${{ inputs.fedora_version }}
 
 permissions:
   contents: read
   packages: write
-  id-token: write
 
 env:
   REGISTRY: ghcr.io
   IMAGE_NS: ghcr.io/hlasitahudbabezzvuku/bt7274
-  FEDORA_VERSION: "45"
 
 jobs:
   build:
     runs-on: ubuntu-24.04
+    outputs:
+      image: ${{ steps.ref.outputs.image }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -54,8 +63,10 @@ jobs:
 
       - name: Prepare MOK secret file
         if: inputs.use_mok
+        env:
+          MOK_PRIVATE: ${{ secrets.MOK_PRIVATE_KEY }}
         run: |
-          printf '%s\n' "${{ secrets.MOK_PRIVATE_KEY }}" > /tmp/mok.key
+          printf '%s\n' "${MOK_PRIVATE}" > /tmp/mok.key
           chmod 600 /tmp/mok.key
 
       - name: Build and push ${{ inputs.name }}
@@ -70,7 +81,7 @@ jobs:
           provenance: false
           sbom: false
           tags: |
-            ${{ env.IMAGE_NS }}/${{ inputs.name }}:${{ env.FEDORA_VERSION }}
+            ${{ env.IMAGE_NS }}/${{ inputs.name }}:${{ inputs.fedora_version }}
             ${{ env.IMAGE_NS }}/${{ inputs.name }}:latest
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
@@ -78,6 +89,12 @@ jobs:
             ${{ inputs.base_image != '' && format('BASE_IMAGE={0}', inputs.base_image) || '' }}
             ${{ inputs.variant != '' && format('VARIANT={0}', inputs.variant) || '' }}
           secret-files: ${{ inputs.use_mok && 'mok_key=/tmp/mok.key' || '' }}
+
+      - name: Record pinned image reference
+        id: ref
+        env:
+          IMAGE_REF: ${{ env.IMAGE_NS }}/${{ inputs.name }}@${{ steps.build.outputs.digest }}
+        run: echo "image=${IMAGE_REF}" >> "${GITHUB_OUTPUT}"
 
       - name: Clean up MOK secret file
         if: always() && inputs.use_mok
@@ -91,8 +108,10 @@ jobs:
       - name: Sign image digest with Cosign
         env:
           COSIGN_PASSWORD: ""
+          COSIGN_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          IMAGE_REF: ${{ steps.ref.outputs.image }}
         run: |
-          printf '%s\n' "${{ secrets.COSIGN_PRIVATE_KEY }}" > /tmp/cosign.key
+          trap 'rm -f /tmp/cosign.key' EXIT
+          printf '%s\n' "${COSIGN_KEY}" > /tmp/cosign.key
           chmod 600 /tmp/cosign.key
-          cosign sign --yes --key /tmp/cosign.key "${{ env.IMAGE_NS }}/${{ inputs.name }}@${{ steps.build.outputs.digest }}"
-          rm -f /tmp/cosign.key
+          cosign sign --yes --key /tmp/cosign.key "${IMAGE_REF}"

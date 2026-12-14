@@ -13,7 +13,10 @@ on:
 permissions:
   contents: read
   packages: write
-  id-token: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   core:
@@ -21,38 +24,68 @@ jobs:
     with:
       name: core
       containerfile: Containerfile.Core
-    secrets: inherit
+      base_image: quay.io/fedora/fedora-bootc:${{ vars.FEDORA_VERSION || '45' }}
+      fedora_version: ${{ vars.FEDORA_VERSION || '45' }}
+    secrets:
+      COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
 
-  variants:
+  core-nvidia:
     needs: core
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: core-nvidia, containerfile: Containerfile.Nvidia,   base: core }
-          - { name: pilot,       containerfile: Containerfile.Variant,  base: core, variant: pilot }
-          - { name: titan,       containerfile: Containerfile.Variant,  base: core, variant: titan }
     uses: ./.github/workflows/_bootc.yml
     with:
-      name: ${{ matrix.name }}
-      containerfile: ${{ matrix.containerfile }}
-      base_image: ghcr.io/hlasitahudbabezzvuku/bt7274/${{ matrix.base }}:45
-      variant: ${{ matrix.variant }}
-      use_mok: ${{ matrix.name == 'core-nvidia' }}
-    secrets: inherit
+      name: core-nvidia
+      containerfile: Containerfile.Nvidia
+      base_image: ${{ needs.core.outputs.image }}
+      fedora_version: ${{ needs.core.outputs.fedora_version }}
+      use_mok: true
+    secrets:
+      COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+      MOK_PRIVATE_KEY: ${{ secrets.MOK_PRIVATE_KEY }}
 
-  variants-nvidia:
-    needs: variants
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: pilot-nvidia, containerfile: Containerfile.Variant, base: core-nvidia, variant: pilot }
-          - { name: titan-nvidia, containerfile: Containerfile.Variant, base: core-nvidia, variant: titan }
+  pilot:
+    needs: core
     uses: ./.github/workflows/_bootc.yml
     with:
-      name: ${{ matrix.name }}
-      containerfile: ${{ matrix.containerfile }}
-      base_image: ghcr.io/hlasitahudbabezzvuku/bt7274/${{ matrix.base }}:45
-      variant: ${{ matrix.variant }}
-    secrets: inherit
+      name: pilot
+      containerfile: Containerfile.Variant
+      base_image: ${{ needs.core.outputs.image }}
+      fedora_version: ${{ needs.core.outputs.fedora_version }}
+      variant: pilot
+    secrets:
+      COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+
+  titan:
+    needs: core
+    uses: ./.github/workflows/_bootc.yml
+    with:
+      name: titan
+      containerfile: Containerfile.Variant
+      base_image: ${{ needs.core.outputs.image }}
+      fedora_version: ${{ needs.core.outputs.fedora_version }}
+      variant: titan
+    secrets:
+      COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+
+  pilot-nvidia:
+    needs: core-nvidia
+    uses: ./.github/workflows/_bootc.yml
+    with:
+      name: pilot-nvidia
+      containerfile: Containerfile.Variant
+      base_image: ${{ needs.core-nvidia.outputs.image }}
+      fedora_version: ${{ needs.core-nvidia.outputs.fedora_version }}
+      variant: pilot
+    secrets:
+      COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+
+  titan-nvidia:
+    needs: core-nvidia
+    uses: ./.github/workflows/_bootc.yml
+    with:
+      name: titan-nvidia
+      containerfile: Containerfile.Variant
+      base_image: ${{ needs.core-nvidia.outputs.image }}
+      fedora_version: ${{ needs.core-nvidia.outputs.fedora_version }}
+      variant: titan
+    secrets:
+      COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
