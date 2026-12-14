@@ -40,7 +40,7 @@ finalize::run ()
     fi
 
     if [[ "${VARIANT_INITRAMFS}" == "true" ]]; then
-        declare -r KERNEL_VERSION="$( rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core )"
+        declare -r KERNEL_VERSION="$( env::kernel_version )"
 
         depmod -a "${KERNEL_VERSION}"
         dracut --no-hostonly --kver "${KERNEL_VERSION}" --reproducible -v --add ostree --force \
