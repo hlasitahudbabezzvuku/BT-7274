@@ -42,7 +42,7 @@ nvidia::build ()
 
     rm -f /etc/pki/akmods/private/private_key.priv
 
-    main::verify 
+    nvidia::verify 
 }
 
 nvidia::build "${@}"
