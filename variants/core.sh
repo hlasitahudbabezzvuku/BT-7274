@@ -6,6 +6,10 @@ VARIANT_TARGET="multi-user.target"
 VARIANT_INITRAMFS=false
 VARIANT_EXCLUDES=()
 VARIANT_PACKAGES=(
+    # RPM Fusion
+    "rpmfusion-free-appstream-data"
+    "rpmfusion-nonfree-appstream-data"
+
     # Essential Firmware
     "NetworkManager-wifi"
     "iwlwifi-mvm-firmware"
