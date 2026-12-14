@@ -4,7 +4,6 @@ on:
   workflow_dispatch:
   push:
     branches: [development]
-    # Rebuild only when something that affects the images changes
     paths:
       - 'main.sh'
       - 'Containerfile'
@@ -15,8 +14,6 @@ on:
       - 'certs/**'
       - '.github/workflows/build.yml'
       - '.github/workflows/_bootc.yml'
-  schedule:
-    - cron: '0 3 * * 0,3'
 
 permissions:
   contents: read
