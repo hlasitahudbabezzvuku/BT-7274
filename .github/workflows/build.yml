@@ -29,14 +29,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: core-nvidia, containerfile: Containerfile.Nvidia, base: core }
-          - { name: pilot,       containerfile: Containerfile.Pilot,  base: core }
-          - { name: titan,       containerfile: Containerfile.Titan,  base: core }
+          - { name: core-nvidia, containerfile: Containerfile.Nvidia,   base: core }
+          - { name: pilot,       containerfile: Containerfile.Variant,  base: core, variant: pilot }
+          - { name: titan,       containerfile: Containerfile.Variant,  base: core, variant: titan }
     uses: ./.github/workflows/_bootc.yml
     with:
       name: ${{ matrix.name }}
       containerfile: ${{ matrix.containerfile }}
       base_image: ghcr.io/hlasitahudbabezzvuku/bt7274/${{ matrix.base }}:45
+      variant: ${{ matrix.variant }}
       use_mok: ${{ matrix.name == 'core-nvidia' }}
     secrets: inherit
 
@@ -46,11 +47,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: pilot-nvidia, containerfile: Containerfile.Pilot, base: core-nvidia }
-          - { name: titan-nvidia, containerfile: Containerfile.Titan, base: core-nvidia }
+          - { name: pilot-nvidia, containerfile: Containerfile.Variant, base: core-nvidia, variant: pilot }
+          - { name: titan-nvidia, containerfile: Containerfile.Variant, base: core-nvidia, variant: titan }
     uses: ./.github/workflows/_bootc.yml
     with:
       name: ${{ matrix.name }}
       containerfile: ${{ matrix.containerfile }}
       base_image: ghcr.io/hlasitahudbabezzvuku/bt7274/${{ matrix.base }}:45
+      variant: ${{ matrix.variant }}
     secrets: inherit

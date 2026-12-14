@@ -13,6 +13,10 @@ on:
         required: false
         type: string
         default: ""
+      variant:
+        required: false
+        type: string
+        default: ""
       use_mok:
         required: false
         type: boolean
@@ -70,7 +74,9 @@ jobs:
             ${{ env.IMAGE_NS }}/${{ inputs.name }}:latest
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-          build-args: ${{ inputs.base_image != '' && format('BASE_IMAGE={0}', inputs.base_image) || '' }}
+          build-args: |
+            ${{ inputs.base_image != '' && format('BASE_IMAGE={0}', inputs.base_image) || '' }}
+            ${{ inputs.variant != '' && format('VARIANT={0}', inputs.variant) || '' }}
           secret-files: ${{ inputs.use_mok && 'mok_key=/tmp/mok.key' || '' }}
 
       - name: Clean up MOK secret file
