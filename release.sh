@@ -37,7 +37,7 @@ release::generate ()
 
     # mkksiso needs loop devices for the EFI boot image, hence --privileged
     docker run --rm --privileged \
-        -e IMAGE_NS -e FEDORA_VERSION -e VARIANT \
+        -e IMAGE_NS -e VARIANT \
         -v "${root}:/src:Z" -w /src \
         "quay.io/fedora/fedora:${FEDORA_VERSION}" \
         bash -euxo pipefail -c '
@@ -48,7 +48,7 @@ release::generate ()
                 kickstart/template.ks > "work/${VARIANT}.ks"
 
             mkksiso --ks "work/${VARIANT}.ks" work/base-netinst.iso \
-                "work/out/bt7274-${VARIANT}-f${FEDORA_VERSION}-netinst.iso"
+                "work/out/bt7274-${VARIANT}-netinst.iso"
         '
 }
 
