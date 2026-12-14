@@ -1,9 +1,0 @@
-#/usr/share/env bash
-
-declare -a pkgs=(
-    "fedora-repos-archive"
-    "xorg-x11-drv-nvidia"
-    "xorg-x11-drv-nvidia-cuda"
-    "libva-nvidia-driver"
-    "nvidia-gpu-firmware"
-)

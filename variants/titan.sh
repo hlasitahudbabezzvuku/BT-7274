@@ -1,0 +1,8 @@
+# Variant definition: titan
+# shellcheck shell=bash disable=SC2034
+
+VARIANT_TARGET="multi-user.target"
+VARIANT_INITRAMFS=false
+VARIANT_EXCLUDES=( )
+VARIANT_PACKAGES=( )
+# TODO: populate package list

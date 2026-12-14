@@ -1,6 +1,10 @@
-#/usr/share/env bash
+# Variant definition: core
+# shellcheck shell=bash disable=SC2034
 
-declare -a pkgs=(
+VARIANT_TARGET="multi-user.target"
+VARIANT_INITRAMFS=false
+VARIANT_EXCLUDES=()
+VARIANT_PACKAGES=(
     # Essential Firmware
     "NetworkManager-wifi"
     "iwlwifi-mvm-firmware"

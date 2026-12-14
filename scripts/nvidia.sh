@@ -12,7 +12,7 @@ for tool in rpm dnf; do
     fi
 done
 
-main::verify ()
+nvidia::verify ()
 {
     declare -r KMOD_RPM=( /var/cache/akmods/nvidia/kmod-nvidia-"${KERNEL_VERSION}"-*.rpm )
     ls -la "${KMOD_RPM[@]}"
@@ -25,7 +25,7 @@ main::verify ()
     find /tmp/verify -name 'nvidia.ko*' -exec modinfo {} + | grep -E '^(signer|sig_hashalgo):'
 }
 
-main::main ()
+nvidia::build ()
 {
     declare -r KERNEL_VERSION="$( rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core )"
 
@@ -45,4 +45,4 @@ main::main ()
     main::verify 
 }
 
-main::main "${@}"
+nvidia::build "${@}"

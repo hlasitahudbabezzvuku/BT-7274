@@ -12,7 +12,7 @@ for tool in rpm dnf; do
     fi
 done
 
-main::cleanup ()
+finalize::cleanup ()
 {
     rm -rf \
         /tmp/akmods \
@@ -23,24 +23,34 @@ main::cleanup ()
     dnf clean all
 }
 
-main::main ()
+finalize::run ()
 {
-    declare -r REBUILD_INITRAMFS="${1:-false}"
-    declare -r DEFAULT_TARGET="${2:-}"
-    declare -r KERNEL_VERSION="$( rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core )"
+    declare -r VARIANT="${1:?Usage: finalize::run <variant>}"
+    declare -r VARIANT_FILE="/tmp/build/variants/${VARIANT}.sh"
 
-    if [[ -n "${DEFAULT_TARGET}" ]]; then
-        systemctl set-default "${DEFAULT_TARGET}"
+    if [[ ! -f "${VARIANT_FILE}" ]]; then
+        log::error "variant definition '${VARIANT_FILE}' not found"
     fi
 
-    if [[ "${REBUILD_INITRAMFS}" == "true" ]]; then
+    # shellcheck source=/dev/null
+    source "${VARIANT_FILE}"
+
+    if [[ -n "${VARIANT_TARGET}" ]]; then
+        systemctl set-default "${VARIANT_TARGET}"
+    fi
+
+    if [[ "${VARIANT_INITRAMFS}" == "true" ]]; then
+        declare -r KERNEL_VERSION="$( rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core )"
+
         depmod -a "${KERNEL_VERSION}"
         dracut --no-hostonly --kver "${KERNEL_VERSION}" --reproducible -v --add ostree --force \
             "/usr/lib/modules/${KERNEL_VERSION}/initramfs.img"
     fi
 
-    main::cleanup
+    finalize::cleanup
     bootc container lint
 }
 
-main::main "${@}"
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    finalize::run "${@}"
+fi

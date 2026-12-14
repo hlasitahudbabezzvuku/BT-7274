@@ -1,4 +1,0 @@
-#/usr/share/env bash
-
-declare -a pkgs=()
-# TODO

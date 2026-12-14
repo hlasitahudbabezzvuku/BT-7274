@@ -4,6 +4,5 @@ COPY files/ /tmp/build/files/
 COPY scripts/ /tmp/build/scripts/
 COPY variants/ /tmp/build/variants/
 
-RUN /tmp/build/scripts/rpmfusion.sh false && \
-    /tmp/build/scripts/packages.sh core && \
-    /tmp/build/scripts/finalize.sh false multi-user.target
+RUN /tmp/build/scripts/rpmfusion.sh && \
+    /tmp/build/scripts/build.sh core

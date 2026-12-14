@@ -12,9 +12,8 @@ FROM ${BASE_IMAGE}
 
 COPY --chmod=0644 certs/mok.der /etc/pki/akmods/certs/public_key.der
 COPY --from=akmod-builder /var/cache/akmods/nvidia/kmod-nvidia-*.rpm /tmp/akmods/
-COPY files/nvidia/ /
+COPY files/ /tmp/build/files/
 COPY scripts/ /tmp/build/scripts/
 COPY variants/ /tmp/build/variants/
 
-RUN /tmp/build/scripts/packages.sh nvidia && \
-    /tmp/build/scripts/finalize.sh true
+RUN /tmp/build/scripts/build.sh nvidia

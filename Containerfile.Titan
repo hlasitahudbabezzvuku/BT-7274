@@ -6,5 +6,4 @@ COPY files/ /tmp/build/files/
 COPY scripts/ /tmp/build/scripts/
 COPY variants/ /tmp/build/variants/
 
-RUN /tmp/build/scripts/packages.sh titan && \
-    /tmp/build/scripts/finalize.sh false multi-user.target
+RUN /tmp/build/scripts/build.sh titan

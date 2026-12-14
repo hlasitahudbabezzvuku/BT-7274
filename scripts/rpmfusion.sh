@@ -12,7 +12,7 @@ for tool in rpm dnf; do
     fi
 done
 
-main::main ()
+rpmfustion::add ()
 {
     declare -r FEDORA_VERSION="$( rpm -E %fedora )"
 
@@ -21,4 +21,4 @@ main::main ()
         "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-${FEDORA_VERSION}.noarch.rpm"
 }
 
-main::main
+rpmfustion::add
