@@ -1,6 +1,7 @@
 # Variant definition: core
 # shellcheck shell=bash disable=SC2034
 
+VARIANT_STEPS=( rpmfusion packages finalize )
 VARIANT_TARGET="multi-user.target"
 VARIANT_INITRAMFS=false
 VARIANT_EXCLUDES=()
