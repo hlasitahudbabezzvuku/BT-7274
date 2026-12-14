@@ -25,20 +25,22 @@ log::warn ()
     log::_print "WARNING" 3 "${1}"
 }
 
-
 log::error ()
 {
     log::_print "ERROR" 1 "${1}"
     exit 1
 }
 
-log::trace ()
+env::require ()
 {
-    printf '[%sTRACE%s]: Printing stack trace:\n' "$( tput setaf 2 )" "$( tput sgr0 )" 1>&2
+    if ! type -p "${1}" &>/dev/null; then
+        return 1
+    else
+        return 0
+    fi
+}
 
-    for ((i = 0; i < ${#FUNCNAME[@]} - 2; i++)); do
-        printf 'Error in function %s at line %s\n' "${FUNCNAME[i + 1]}()" "${BASH_LINENO[i]}" 1>&2
-    done
-
-    unset dep
+env::kver ()
+{
+    rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core
 }

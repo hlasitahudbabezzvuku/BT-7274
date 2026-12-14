@@ -5,8 +5,7 @@ export LC_ALL=C
 
 root_dir="$( dirname "$( readlink -f "${BASH_SOURCE[0]}" )" )"
 
-source "${root_dir}/scripts/_log.sh"
-source "${root_dir}/scripts/_env.sh"
+source "${root_dir}/scripts/_lib.sh"
 
 main::nvidia::verify ()
 {
@@ -29,7 +28,7 @@ main::nvidia::verify ()
 
 main::nvidia ()
 {
-    declare -r KERNEL_VERSION="$( env::kernel_version )"
+    declare -r KERNEL_VERSION="$( env::kver )"
 
     dnf install -y \
         "kernel-devel-${KERNEL_VERSION}" \
