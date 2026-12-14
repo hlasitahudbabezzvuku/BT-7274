@@ -30,6 +30,11 @@ on:
         value: ${{ jobs.build.outputs.image }}
       fedora_version:
         value: ${{ inputs.fedora_version }}
+    secrets:
+      COSIGN_PRIVATE_KEY:
+        required: true
+      MOK_PRIVATE_KEY:
+        required: false
 
 permissions:
   contents: read
