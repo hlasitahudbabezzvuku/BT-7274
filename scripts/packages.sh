@@ -12,6 +12,29 @@ packages::overlay ()
     fi
 }
 
+packages::remove ()
+{
+    declare -a present=()
+    declare -a absent=()
+
+    for pkg in "${VARIANT_REMOVE[@]}"; do
+        if rpm -q "${pkg}" &> /dev/null; then
+            present+=( "${pkg}" )
+        else
+            absent+=( "${pkg}" )
+        fi
+    done
+
+    if [[ ${#present[@]} -gt 0 ]]; then
+        log::info "removing packages: ${present[*]}"
+        dnf remove -y "${present[@]}"
+    fi
+
+    if [[ ${#absent[@]} -gt 0 ]]; then
+        log::warn "not installed, nothing to remove: ${absent[*]}"
+    fi
+}
+
 packages::install ()
 {
     declare -r VARIANT="${1:?Usage: packages::install <variant>}"
@@ -33,18 +56,24 @@ packages::install ()
         akmods+=( "${pkg}" )
     done
 
-    if [[ ${#VARIANT_PACKAGES[@]} -eq 0 ]] && [[ ${#akmods[@]} -eq 0 ]]; then
-        log::info "no packages to install for variant '${VARIANT}'"
+    if [[ ${#VARIANT_PACKAGES[@]} -eq 0 ]] && [[ ${#akmods[@]} -eq 0 ]] && [[ ${#VARIANT_REMOVE[@]} -eq 0 ]]; then
+        log::info "no package changes for variant '${VARIANT}'"
         return 0
     fi
 
-    args=( --allowerasing --nogpgcheck --setopt=install_weak_deps=False )
-
-    if [[ ${#VARIANT_EXCLUDES[@]} -gt 0 ]]; then
-        args+=( "--exclude=$( IFS=, ; printf '%s' "${VARIANT_EXCLUDES[*]}" )" )
+    if [[ ${#VARIANT_REMOVE[@]} -gt 0 ]]; then
+        packages::remove
     fi
 
-    dnf install -y "${args[@]}" "${VARIANT_PACKAGES[@]}" "${akmods[@]}"
+    if [[ ${#VARIANT_PACKAGES[@]} -gt 0 ]] || [[ ${#akmods[@]} -gt 0 ]]; then
+        args=( --allowerasing --nogpgcheck --setopt=install_weak_deps=False )
+
+        if [[ ${#VARIANT_EXCLUDES[@]} -gt 0 ]]; then
+            args+=( "--exclude=$( IFS=, ; printf '%s' "${VARIANT_EXCLUDES[*]}" )" )
+        fi
+
+        dnf install -y "${args[@]}" "${VARIANT_PACKAGES[@]}" "${akmods[@]}"
+    fi
 }
 
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
