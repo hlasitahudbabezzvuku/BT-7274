@@ -4,9 +4,17 @@ on:
   workflow_dispatch:
   push:
     branches: [development]
-    paths-ignore:
-      - 'README.md'
-      - '.gitignore'
+    # Rebuild only when something that affects the images changes
+    paths:
+      - 'main.sh'
+      - 'Containerfile'
+      - 'Containerfile.NVIDIA'
+      - 'scripts/**'
+      - 'variants/**'
+      - 'files/**'
+      - 'certs/**'
+      - '.github/workflows/build.yml'
+      - '.github/workflows/_bootc.yml'
   schedule:
     - cron: '0 3 * * 0,3'
 
