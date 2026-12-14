@@ -45,7 +45,6 @@ release::generate ()
 
             sed -e "s|__IMAGE_NAMESPACE__|${IMAGE_NS}|g" \
                 -e "s|__VARIANT__|${VARIANT}|g" \
-                -e "s|__FEDORA_VERSION__|${FEDORA_VERSION}|g" \
                 kickstart/template.ks > "work/${VARIANT}.ks"
 
             mkksiso --ks "work/${VARIANT}.ks" work/base-netinst.iso \

@@ -34,7 +34,6 @@ jobs:
       containerfile: Containerfile
       variant: core
       base_image: quay.io/fedora/fedora-bootc:${{ vars.FEDORA_VERSION || '45' }}
-      fedora_version: ${{ vars.FEDORA_VERSION || '45' }}
     secrets:
       COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
 
@@ -45,7 +44,6 @@ jobs:
       name: core-nvidia
       containerfile: Containerfile.NVIDIA
       base_image: ${{ needs.core.outputs.image }}
-      fedora_version: ${{ needs.core.outputs.fedora_version }}
       use_mok: true
     secrets:
       COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
@@ -62,7 +60,6 @@ jobs:
       name: ${{ matrix.variant }}
       containerfile: Containerfile
       base_image: ${{ needs.core.outputs.image }}
-      fedora_version: ${{ needs.core.outputs.fedora_version }}
       variant: ${{ matrix.variant }}
     secrets:
       COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
@@ -78,7 +75,6 @@ jobs:
       name: ${{ matrix.variant }}-nvidia
       containerfile: Containerfile
       base_image: ${{ needs.core-nvidia.outputs.image }}
-      fedora_version: ${{ needs.core-nvidia.outputs.fedora_version }}
       variant: ${{ matrix.variant }}
     secrets:
       COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
