@@ -1,3 +1,6 @@
+# Run the terminal (TUI) installer instead of the GTK3 one
+text
+
 # Activate networking so Anaconda can fetch the container image
 network --bootproto=dhcp --activate
 
