@@ -1,9 +1,0 @@
-ARG BASE_IMAGE
-
-FROM ${BASE_IMAGE}
-
-COPY files/ /tmp/build/files/
-COPY scripts/ /tmp/build/scripts/
-COPY variants/ /tmp/build/variants/
-
-RUN /tmp/build/scripts/build.sh pilot
