@@ -1,0 +1,90 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        required: true
+        default: 'f45-netinst'
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  base:
+    runs-on: ubuntu-24.04
+    env:
+      FEDORA_VERSION: ${{ vars.FEDORA_VERSION || '45' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Free runner disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - name: Fetch base NetInstall ISO
+        run: ./release.sh fetch
+
+      - name: Upload base ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: base-iso
+          path: work/base-netinst.iso
+
+  isos:
+    needs: base
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [pilot, titan, pilot-nvidia, titan-nvidia]
+    env:
+      IMAGE_NS: ghcr.io/hlasitahudbabezzvuku/bt7274
+      FEDORA_VERSION: ${{ vars.FEDORA_VERSION || '45' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Free runner disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - name: Download base ISO
+        uses: actions/download-artifact@v4
+        with:
+          name: base-iso
+          path: work
+
+      - name: Generate installer ISO
+        run: ./release.sh generate ${{ matrix.variant }}
+
+      - name: Upload installer ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: iso-${{ matrix.variant }}
+          path: work/out/*
+
+  release:
+    needs: isos
+    runs-on: ubuntu-24.04
+    env:
+      FEDORA_VERSION: ${{ vars.FEDORA_VERSION || '45' }}
+    steps:
+      - name: Download installer ISOs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: iso-*
+          merge-multiple: true
+          path: work/out
+
+      - name: Generate checksums
+        run: ( cd work/out && sha256sum *.iso > SHA256SUMS )
+
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: BT-7274 Fedora ${{ env.FEDORA_VERSION }} Net-Install ISOs
+          files: work/out/*
