@@ -1,4 +1,6 @@
-xorg-x11-drv-nvidia
-xorg-x11-drv-nvidia-cuda
-libva-nvidia-driver
-nvidia-gpu-firmware
+PACKAGES=(
+    "xorg-x11-drv-nvidia"
+    "xorg-x11-drv-nvidia-cuda"
+    "libva-nvidia-driver"
+    "nvidia-gpu-firmware"
+)

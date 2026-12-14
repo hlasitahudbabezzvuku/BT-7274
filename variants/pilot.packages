@@ -1,18 +1,20 @@
-# Wayland Essentials
-niri
-xwayland-satellite
-xdg-desktop-portal-gtk
-xdg-desktop-portal-gnome
-polkit
+PACKAGES=(
+    # Wayland Essentials
+    "niri"
+    "xwayland-satellite"
+    "xdg-desktop-portal-gtk"
+    "xdg-desktop-portal-gnome"
+    "polkit"
 
-# Media Essentials
-ffmpeg
-libva-utils
-@multimedia
+    # Media Essentials
+    "ffmpeg"
+    "libva-utils"
+    "@multimedia"
 
-# Session Tools
-alacritty
-fuzzel
+    # Session Tools
+    "alacritty"
+    "fuzzel"
 
-# App Delivery
-flatpak
+    # App Delivery
+    "flatpak"
+)

@@ -8,7 +8,7 @@ if [[ -d "/tmp/build/files/${VARIANT}" ]]; then
     cp -a "/tmp/build/files/${VARIANT}/." /
 fi
 
-mapfile -t PACKAGES < <( sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "${PACKAGES_FILE}" | xargs -n1 )
+source "${PACKAGES_FILE}"
 
 shopt -s nullglob
 LOCAL_RPMS=( /tmp/akmods/*.rpm )

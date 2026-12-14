@@ -1,11 +1,13 @@
-# Essential Firmware
-NetworkManager-wifi
-iwlwifi-mvm-firmware
-iwlwifi-dvm-firmware
-atheros-firmware
-realtek-firmware
-mt7xxx-firmware
-brcmfmac-firmware
+PACKAGES=(
+    # Essential Firmware
+    "NetworkManager-wifi"
+    "iwlwifi-mvm-firmware"
+    "iwlwifi-dvm-firmware"
+    "atheros-firmware"
+    "realtek-firmware"
+    "mt7xxx-firmware"
+    "brcmfmac-firmware"
 
-# Core Utilities
-git
+    # Core Utilities
+    "git"
+)
