@@ -1,6 +1,6 @@
 #/usr/share/env bash
 
-declare -a PACKAGES=(
+declare -a pkgs=(
     "fedora-repos-archive"
     "xorg-x11-drv-nvidia"
     "xorg-x11-drv-nvidia-cuda"

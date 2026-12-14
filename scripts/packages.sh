@@ -1,33 +1,45 @@
 #!/usr/bin/env bash
+
 set -euo pipefail
+export LC_ALL=C
 
-VARIANT="${1:?Usage: $0 <variant>}"
-PACKAGES_FILE="/tmp/build/variants/${VARIANT}.packages"
+source "_log.sh"
+source "_env.sh"
 
-if [[ -d "/tmp/build/files/${VARIANT}" ]]; then
-    cp -a "/tmp/build/files/${VARIANT}/." /
+if ! env::require "dnf"; then
+    log::error "could not find '${i}'"
 fi
 
-source "${PACKAGES_FILE}"
+main::main ()
+{
+    declare -r VARIANT="${1:?Usage: $0 <variant>}"
+    declare -r PKG_FILE="/tmp/build/variants/${VARIANT}.packages"
 
-shopt -s nullglob
-LOCAL_RPMS=( /tmp/akmods/*.rpm )
-shopt -u nullglob
+    if [[ -d "/tmp/build/files/${VARIANT}" ]]; then
+        cp -a "/tmp/build/files/${VARIANT}/." /
+    fi
 
-ALL_ITEMS=( "${PACKAGES[@]}" "${LOCAL_RPMS[@]}" )
-if [[ ${#ALL_ITEMS[@]} -eq 0 ]]; then
-    echo "No packages to install for variant '${VARIANT}'."
-    exit 0
-fi
+    source "${PKG_FILE}"
 
-EXTRA_FLAGS=()
-if [[ ${#LOCAL_RPMS[@]} -gt 0 ]]; then
-    EXTRA_FLAGS+=( --nogpgcheck )
-fi
+    if [[ -z "${PACKAGES}" ]]; then
+        log::error "could not load package list"
+    fi
 
-dnf install -y \
-    --allowerasing \
-    --setopt=install_weak_deps=False \
-    --exclude=PackageKit-gstreamer-plugin \
-    "${EXTRA_FLAGS[@]}" \
-    "${ALL_ITEMS[@]}"
+    for pkg in /tmp/akmods/*.rpm; do
+        pkgs+=( "${pkg}" )
+    done
+
+    if [[ ${#pkgs[@]} -eq 0 ]]; then
+        log::info "no packages to install for variant '${VARIANT}'"
+        exit 0
+    fi
+
+    dnf install -y \
+        --allowerasing \
+        --nogpgcheck \
+        --setopt=install_weak_deps=False \
+        --exclude=PackageKit-gstreamer-plugin \
+        "${pkgs[@]}"
+}
+
+main::main "${@}"

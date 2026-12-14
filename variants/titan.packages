@@ -1,4 +1,4 @@
 #/usr/share/env bash
 
-declare -a PACKAGES=()
+declare -a pkgs=()
 # TODO

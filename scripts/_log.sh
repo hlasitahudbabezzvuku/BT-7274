@@ -2,12 +2,12 @@
 
 log::_color ()
 {
-    [[ "${WINSTON_NOCOLOR}" == false ]] && printf '\033[1;3%im' "${1}"
+    printf '\033[1;3%im' "${1}"
 }
 
 log::_reset ()
 {
-    [[ "${WINSTON_NOCOLOR}" == false ]] && printf '\033[0m'
+    printf '\033[0m'
 }
 
 log::_print ()

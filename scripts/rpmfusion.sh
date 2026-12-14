@@ -1,16 +1,22 @@
 #!/usr/bin/env bash
+
 set -euo pipefail
+export LC_ALL=C
 
-FEDORA_VERSION="$( rpm -E %fedora )"
-WITH_ARCHIVE="${1:-false}"
+source "_log.sh"
+source "_env.sh"
 
-PACKAGES=(
-    "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-${FEDORA_VERSION}.noarch.rpm"
-    "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-${FEDORA_VERSION}.noarch.rpm"
-)
-
-if [[ "${WITH_ARCHIVE}" == "true" ]]; then
-    PACKAGES+=( "fedora-repos-archive" )
+if ! env::require "rpm" || ! env::require "dnf"; then
+    log::error "could not find '${i}'"
 fi
 
-dnf install -y "${PACKAGES[@]}"
+main::main ()
+{
+    declare -r FEDORA_VERSION="$( rpm -E %fedora )"
+
+    dnf install -y \
+        "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-${FEDORA_VERSION}.noarch.rpm" \
+        "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-${FEDORA_VERSION}.noarch.rpm"
+}
+
+main::main
