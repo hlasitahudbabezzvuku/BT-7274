@@ -3,17 +3,19 @@ ARG BASE_IMAGE=quay.io/fedora/fedora-bootc:45
 FROM ${BASE_IMAGE} AS akmod-builder
 
 COPY certs/mok.der /tmp/build/mok.der
+COPY main.sh /tmp/build/main.sh
 COPY scripts/ /tmp/build/scripts/
 
 RUN --mount=type=secret,id=mok_key \
-    /tmp/build/scripts/nvidia.sh
+    /tmp/build/main.sh --akmod
 
 FROM ${BASE_IMAGE}
 
 COPY --chmod=0644 certs/mok.der /etc/pki/akmods/certs/public_key.der
 COPY --from=akmod-builder /var/cache/akmods/nvidia/kmod-nvidia-*.rpm /tmp/akmods/
 COPY files/ /tmp/build/files/
+COPY main.sh /tmp/build/main.sh
 COPY scripts/ /tmp/build/scripts/
 COPY variants/ /tmp/build/variants/
 
-RUN /tmp/build/scripts/build.sh nvidia
+RUN /tmp/build/main.sh nvidia

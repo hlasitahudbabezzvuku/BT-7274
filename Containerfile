@@ -5,7 +5,8 @@ FROM ${BASE_IMAGE}
 ARG VARIANT
 
 COPY files/ /tmp/build/files/
+COPY main.sh /tmp/build/main.sh
 COPY scripts/ /tmp/build/scripts/
 COPY variants/ /tmp/build/variants/
 
-RUN /tmp/build/scripts/build.sh ${VARIANT}
+RUN /tmp/build/main.sh ${VARIANT}

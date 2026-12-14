@@ -23,7 +23,8 @@ jobs:
     uses: ./.github/workflows/_bootc.yml
     with:
       name: core
-      containerfile: Containerfile.Core
+      containerfile: Containerfile
+      variant: core
       base_image: quay.io/fedora/fedora-bootc:${{ vars.FEDORA_VERSION || '45' }}
       fedora_version: ${{ vars.FEDORA_VERSION || '45' }}
     secrets:
@@ -34,7 +35,7 @@ jobs:
     uses: ./.github/workflows/_bootc.yml
     with:
       name: core-nvidia
-      containerfile: Containerfile.Nvidia
+      containerfile: Containerfile.NVIDIA
       base_image: ${{ needs.core.outputs.image }}
       fedora_version: ${{ needs.core.outputs.fedora_version }}
       use_mok: true
@@ -47,7 +48,7 @@ jobs:
     uses: ./.github/workflows/_bootc.yml
     with:
       name: pilot
-      containerfile: Containerfile.Variant
+      containerfile: Containerfile
       base_image: ${{ needs.core.outputs.image }}
       fedora_version: ${{ needs.core.outputs.fedora_version }}
       variant: pilot
@@ -59,7 +60,7 @@ jobs:
     uses: ./.github/workflows/_bootc.yml
     with:
       name: titan
-      containerfile: Containerfile.Variant
+      containerfile: Containerfile
       base_image: ${{ needs.core.outputs.image }}
       fedora_version: ${{ needs.core.outputs.fedora_version }}
       variant: titan
@@ -71,7 +72,7 @@ jobs:
     uses: ./.github/workflows/_bootc.yml
     with:
       name: pilot-nvidia
-      containerfile: Containerfile.Variant
+      containerfile: Containerfile
       base_image: ${{ needs.core-nvidia.outputs.image }}
       fedora_version: ${{ needs.core-nvidia.outputs.fedora_version }}
       variant: pilot
@@ -83,7 +84,7 @@ jobs:
     uses: ./.github/workflows/_bootc.yml
     with:
       name: titan-nvidia
-      containerfile: Containerfile.Variant
+      containerfile: Containerfile
       base_image: ${{ needs.core-nvidia.outputs.image }}
       fedora_version: ${{ needs.core-nvidia.outputs.fedora_version }}
       variant: titan
