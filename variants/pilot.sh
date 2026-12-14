@@ -9,8 +9,9 @@ VARIANT_PACKAGES=(
     # Desktop Environment
     "@kde-desktop-environment"
 
-    # Media Essentials
+    # Codecs
     "ffmpeg"
+    "libva"
     "libva-utils"
     "@multimedia"
 
