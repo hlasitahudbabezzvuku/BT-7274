@@ -1,4 +1,4 @@
-ARG BASE_IMAGE
+ARG BASE_IMAGE=quay.io/fedora/fedora-bootc:rawhide
 ARG VARIANT
 
 FROM ${BASE_IMAGE}
