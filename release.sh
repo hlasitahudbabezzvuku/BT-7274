@@ -35,7 +35,8 @@ release::generate ()
 
     mkdir -p "${WORK_DIR}/out"
 
-    docker run --rm \
+    # mkksiso needs loop devices for the EFI boot image, hence --privileged
+    docker run --rm --privileged \
         -e IMAGE_NS -e FEDORA_VERSION -e VARIANT \
         -v "${root}:/src:Z" -w /src \
         "quay.io/fedora/fedora:${FEDORA_VERSION}" \
