@@ -33,7 +33,6 @@ jobs:
       name: core
       containerfile: Containerfile
       variant: core
-      base_image: quay.io/fedora/fedora-bootc:${{ vars.FEDORA_VERSION || '45' }}
     secrets:
       COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
 
