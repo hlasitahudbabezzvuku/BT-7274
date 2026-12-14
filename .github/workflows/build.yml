@@ -47,6 +47,7 @@ jobs:
     needs: core
     uses: ./.github/workflows/_bootc.yml
     strategy:
+      fail-fast: false
       matrix:
         variant: [pilot, titan]
     with:
@@ -62,6 +63,7 @@ jobs:
     needs: core-nvidia
     uses: ./.github/workflows/_bootc.yml
     strategy:
+      fail-fast: false
       matrix:
         variant: [pilot, titan]
     with:
