@@ -34,7 +34,7 @@ jobs:
           name: base-iso
           path: work/base-netinst.iso
 
-  isos:
+  images:
     needs: base
     runs-on: ubuntu-24.04
     strategy:
@@ -67,7 +67,7 @@ jobs:
           path: work/out/*
 
   release:
-    needs: isos
+    needs: images
     runs-on: ubuntu-24.04
     env:
       FEDORA_VERSION: ${{ vars.FEDORA_VERSION || '45' }}
