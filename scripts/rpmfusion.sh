@@ -3,21 +3,11 @@
 set -euo pipefail
 export LC_ALL=C
 
-source "$( dirname "$( readlink -f "${BASH_SOURCE[0]}" )" )/_lib.sh"
-
-for tool in rpm dnf; do
-    if ! env::require "${tool}"; then
-        log::error "could not find '${tool}'"
-    fi
-done
-
 rpmfusion::add ()
 {
-    declare -r FEDORA_VERSION="$( rpm -E %fedora )"
-
     dnf install -y \
-        "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-${FEDORA_VERSION}.noarch.rpm" \
-        "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-${FEDORA_VERSION}.noarch.rpm"
+        "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-rawhide.noarch.rpm" \
+        "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-rawhide.noarch.rpm"
 }
 
 rpmfusion::add
