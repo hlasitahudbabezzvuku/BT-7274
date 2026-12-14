@@ -68,6 +68,9 @@ jobs:
           printf '%s\n' "${MOK_PRIVATE}" > /tmp/mok.key
           chmod 600 /tmp/mok.key
 
+      - name: Compute image date tag
+        run: echo "IMAGE_DATE=$( date -u '+%Y.%m.%d' )" >> "${GITHUB_ENV}"
+
       - name: Build and push ${{ inputs.name }}
         id: build
         uses: docker/build-push-action@v6
@@ -81,6 +84,7 @@ jobs:
           sbom: false
           tags: |
             ${{ env.IMAGE_NS }}/${{ inputs.name }}:latest
+            ${{ env.IMAGE_NS }}/${{ inputs.name }}:${{ env.IMAGE_DATE }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           build-args: |
