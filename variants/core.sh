@@ -19,6 +19,10 @@ VARIANT_PACKAGES=(
     "mt7xxx-firmware"
     "brcmfmac-firmware"
 
+    # Drivers
+    "intel-media-driver"
+    "mesa-va-drivers-freeworld"
+
     # Core Utilities
     "git"
 )
