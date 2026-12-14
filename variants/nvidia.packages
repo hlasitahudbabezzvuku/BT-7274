@@ -1,4 +1,7 @@
-PACKAGES=(
+#/usr/share/env bash
+
+declare -a PACKAGES=(
+    "fedora-repos-archive"
     "xorg-x11-drv-nvidia"
     "xorg-x11-drv-nvidia-cuda"
     "libva-nvidia-driver"

@@ -1,4 +1,6 @@
-PACKAGES=(
+#/usr/share/env bash
+
+declare -a PACKAGES=(
     # Essential Firmware
     "NetworkManager-wifi"
     "iwlwifi-mvm-firmware"
