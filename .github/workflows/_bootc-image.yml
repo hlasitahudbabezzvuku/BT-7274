@@ -1,4 +1,4 @@
-name: Bootc
+name: Bootc Image Builder
 
 on:
   workflow_call:

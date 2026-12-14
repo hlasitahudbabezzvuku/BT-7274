@@ -1,4 +1,4 @@
-name: Build
+name: Build Orchestrator
 
 on:
   workflow_dispatch:
@@ -12,8 +12,8 @@ on:
       - 'variants/**'
       - 'files/**'
       - 'certs/**'
-      - '.github/workflows/build.yml'
-      - '.github/workflows/_bootc.yml'
+      - '.github/workflows/build-images.yml'
+      - '.github/workflows/_bootc-image.yml'
 
 permissions:
   contents: read
@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   core:
-    uses: ./.github/workflows/_bootc.yml
+    uses: ./.github/workflows/_bootc-image.yml
     with:
       name: core
       containerfile: Containerfile
@@ -35,7 +35,7 @@ jobs:
 
   core-nvidia:
     needs: core
-    uses: ./.github/workflows/_bootc.yml
+    uses: ./.github/workflows/_bootc-image.yml
     with:
       name: core-nvidia
       containerfile: Containerfile.NVIDIA
@@ -47,7 +47,7 @@ jobs:
 
   variants:
     needs: core
-    uses: ./.github/workflows/_bootc.yml
+    uses: ./.github/workflows/_bootc-image.yml
     strategy:
       fail-fast: false
       matrix:
@@ -62,7 +62,7 @@ jobs:
 
   variants-nvidia:
     needs: core-nvidia
-    uses: ./.github/workflows/_bootc.yml
+    uses: ./.github/workflows/_bootc-image.yml
     strategy:
       fail-fast: false
       matrix:
