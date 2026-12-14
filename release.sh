@@ -47,7 +47,8 @@ release::generate ()
                 -e "s|__VARIANT__|${VARIANT}|g" \
                 kickstart/template.ks > "work/${VARIANT}.ks"
 
-            mkksiso --ks "work/${VARIANT}.ks" work/base-netinst.iso \
+            mkksiso --install-packages anaconda-webui \
+                --ks "work/${VARIANT}.ks" work/base-netinst.iso \
                 "work/out/bt7274-${VARIANT}-f${FEDORA_VERSION}-netinst.iso"
         '
 }
