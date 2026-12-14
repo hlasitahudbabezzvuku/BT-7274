@@ -4,6 +4,7 @@
 VARIANT_STEPS=( packages finalize )
 VARIANT_TARGET="graphical.target"
 VARIANT_INITRAMFS=false
+VARIANT_REMOVE=()
 VARIANT_EXCLUDES=( "PackageKit-gstreamer-plugin" )
 VARIANT_PACKAGES=(
     # Desktop Environment

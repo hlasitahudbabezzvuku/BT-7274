@@ -4,6 +4,7 @@
 VARIANT_STEPS=( packages finalize )
 VARIANT_TARGET=""
 VARIANT_INITRAMFS=true
+VARIANT_REMOVE=()
 VARIANT_EXCLUDES=()
 VARIANT_PACKAGES=(
     "fedora-repos-archive"

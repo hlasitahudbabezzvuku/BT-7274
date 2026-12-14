@@ -4,6 +4,7 @@
 VARIANT_STEPS=( rpmfusion packages finalize )
 VARIANT_TARGET="multi-user.target"
 VARIANT_INITRAMFS=false
+VARIANT_REMOVE=( "nano" "vim-minimal" )
 VARIANT_EXCLUDES=()
 VARIANT_PACKAGES=(
     # RPM Fusion
