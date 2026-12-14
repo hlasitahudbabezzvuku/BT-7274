@@ -35,11 +35,24 @@ packages::remove ()
     fi
 }
 
+# Performs the actual dnf installation; akmod RPMs are passed as arguments,
+# everything else comes from the variant definition.
 packages::install ()
+{
+    declare -a akmods=( "${@}" )
+    declare -a args=( --allowerasing --nogpgcheck --setopt=install_weak_deps=False )
+
+    if [[ ${#VARIANT_EXCLUDES[@]} -gt 0 ]]; then
+        args+=( "--exclude=$( IFS=, ; printf '%s' "${VARIANT_EXCLUDES[*]}" )" )
+    fi
+
+    dnf install -y "${args[@]}" "${VARIANT_PACKAGES[@]}" "${akmods[@]}"
+}
+
+packages::resolve ()
 {
     declare -r VARIANT="${1:?Usage: packages::install <variant>}"
     declare -r VARIANT_FILE="/tmp/build/variants/${VARIANT}.sh"
-    declare -a args=()
     declare -a akmods=()
 
     if [[ ! -f "${VARIANT_FILE}" ]]; then
@@ -66,16 +79,10 @@ packages::install ()
     fi
 
     if [[ ${#VARIANT_PACKAGES[@]} -gt 0 ]] || [[ ${#akmods[@]} -gt 0 ]]; then
-        args=( --allowerasing --nogpgcheck --setopt=install_weak_deps=False )
-
-        if [[ ${#VARIANT_EXCLUDES[@]} -gt 0 ]]; then
-            args+=( "--exclude=$( IFS=, ; printf '%s' "${VARIANT_EXCLUDES[*]}" )" )
-        fi
-
-        dnf install -y "${args[@]}" "${VARIANT_PACKAGES[@]}" "${akmods[@]}"
+        packages::install "${akmods[@]}"
     fi
 }
 
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-    packages::install "${@}"
+    packages::resolve "${@}"
 fi
