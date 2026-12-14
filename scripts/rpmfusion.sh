@@ -3,12 +3,14 @@
 set -euo pipefail
 export LC_ALL=C
 
-source "_log.sh"
-source "_env.sh"
+source "$( dirname "$( readlink -f "${BASH_SOURCE[0]}" )" )/_log.sh"
+source "$( dirname "$( readlink -f "${BASH_SOURCE[0]}" )" )/_env.sh"
 
-if ! env::require "rpm" || ! env::require "dnf"; then
-    log::error "could not find '${i}'"
-fi
+for tool in rpm dnf; do
+    if ! env::require "${tool}"; then
+        log::error "could not find '${tool}'"
+    fi
+done
 
 main::main ()
 {
