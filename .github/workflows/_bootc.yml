@@ -48,7 +48,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     outputs:
-      image: ${{ steps.ref.outputs.image }}
+      image: ${{ env.IMAGE_NS }}/${{ inputs.name }}@${{ steps.build.outputs.digest }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -95,12 +95,6 @@ jobs:
             ${{ inputs.variant != '' && format('VARIANT={0}', inputs.variant) || '' }}
           secret-files: ${{ inputs.use_mok && 'mok_key=/tmp/mok.key' || '' }}
 
-      - name: Record pinned image reference
-        id: ref
-        env:
-          IMAGE_REF: ${{ env.IMAGE_NS }}/${{ inputs.name }}@${{ steps.build.outputs.digest }}
-        run: echo "image=${IMAGE_REF}" >> "${GITHUB_OUTPUT}"
-
       - name: Clean up MOK secret file
         if: always() && inputs.use_mok
         run: rm -f /tmp/mok.key
@@ -114,7 +108,7 @@ jobs:
         env:
           COSIGN_PASSWORD: ""
           COSIGN_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          IMAGE_REF: ${{ steps.ref.outputs.image }}
+          IMAGE_REF: ${{ env.IMAGE_NS }}/${{ inputs.name }}@${{ steps.build.outputs.digest }}
         run: |
           trap 'rm -f /tmp/cosign.key' EXIT
           printf '%s\n' "${COSIGN_KEY}" > /tmp/cosign.key
