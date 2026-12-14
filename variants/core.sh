@@ -25,5 +25,6 @@ VARIANT_PACKAGES=(
     "mesa-va-drivers-freeworld"
 
     # Core Utilities
+    "fuse"
     "git"
 )
