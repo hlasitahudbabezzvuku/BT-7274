@@ -5,7 +5,7 @@ on:
     inputs:
       tag:
         required: true
-        default: 'f45-netinst'
+        default: 'untagged'
   push:
     tags:
       - 'v*'
