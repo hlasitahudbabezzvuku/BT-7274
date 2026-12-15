@@ -30,4 +30,5 @@ VARIANT_PACKAGES=(
     # Core Utilities
     "git"
     "neovim"
+    "chezmoi"
 )
