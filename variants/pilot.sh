@@ -18,4 +18,5 @@ VARIANT_PACKAGES=(
 
     # App Delivery
     "flatpak"
+    "fuse"
 )

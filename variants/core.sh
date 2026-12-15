@@ -26,6 +26,5 @@ VARIANT_PACKAGES=(
 
     # Core Utilities
     "git"
-    "fuse"
     "syncthing"
 )
