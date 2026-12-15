@@ -31,4 +31,5 @@ VARIANT_PACKAGES=(
     "git"
     "neovim"
     "chezmoi"
+    "toolbox"
 )
