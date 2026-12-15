@@ -24,7 +24,9 @@ VARIANT_PACKAGES=(
     "intel-media-driver"
     "mesa-va-drivers-freeworld"
 
+    # Services
+    "syncthing"
+
     # Core Utilities
     "git"
-    "syncthing"
 )
